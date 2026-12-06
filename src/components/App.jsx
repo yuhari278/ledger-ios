@@ -62,6 +62,15 @@ const validCats=a=>Array.isArray(a)&&a.every(c=>c&&typeof c.id==='string'&&typeo
 /* iOS edition: the dashboard is split into tabs instead of one long, reorderable page. */
 const TAB_CARDS={today:['log'],spending:['breakdown','trend','insights'],history:['history'],savings:['piggy','auto','backup']};
 const TAB_TITLES=()=>({today:t('ios.tab.today'),spending:t('ios.tab.spending'),history:t('ios.tab.history'),savings:t('ios.tab.savings')});
+/* The Today tab's title is the day and date ("Monday, 7 Dec"), in the app's language. */
+const todayTitle=(today,lang)=>{
+  try{
+    /* English uses the day-first order common in Malaysia ("Monday 7 Dec"); capitalise for es/ru. */
+    const s=new Date(today+'T00:00:00').toLocaleDateString(!lang||lang==='en'?'en-GB':lang,{weekday:'long',day:'numeric',month:'short'});
+    return s.charAt(0).toUpperCase()+s.slice(1);
+  }
+  catch{return t('ios.tab.today')}
+};
 const validPiggies=a=>Array.isArray(a)&&a.every(p=>p&&typeof p==='object'&&typeof p.id==='string');
 
 export default function App(){
@@ -1672,7 +1681,7 @@ export default function App(){
 
   return(
     <div className={`app ios ${isDark?'dark':'light'} ${prefs.compact?'compact':''}`} style={themeVars}>
-      <TopBar scrolled={scrolled} title={settings&&!travelActive?TAB_TITLES()[tab]:'Ledger'} onSettings={()=>{setDrawerTab('prefs');setShowDrawer(true)}}/>
+      <TopBar scrolled={scrolled} title={settings&&!travelActive?(tab==='today'?todayTitle(today,prefs.lang):TAB_TITLES()[tab]):'Ledger'} onSettings={()=>{setDrawerTab('prefs');setShowDrawer(true)}}/>
       <div className="shell">
         <input ref={fileInputRef} type="file" accept="application/json" style={{display:"none"}} onChange={handleImportFile}/>
         <input ref={wallpaperInputRef} type="file" accept="image/*,video/*" style={{display:"none"}} onChange={handleWallpaperFile}/>

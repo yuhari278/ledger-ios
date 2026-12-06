@@ -13,6 +13,8 @@
 
 ## Unreleased
 
+- Changed: **Today's title shows the day and date** — the big "Today" heading on the Today tab now reads e.g. "Monday 7 Dec", in the app's language (day-first in English, capitalised in Spanish and Russian); the other tabs keep their names.
+
 - Changed: **Settings is one plain page** — the slide-up sheet with Prefs / Categories / Travel tabs and collapsible sections is replaced by a full-screen page like the iOS Settings app: every group (how you use Ledger, appearance, language, preferences, alerts, app lock, cloud sync, categories, travel) is listed open under a small heading, with a Done button; new `ios.done` string in all seven languages.
 
 - Changed: **own Firebase project** — cloud sync now uses this edition's own Firebase project (`ledgerwebui`) instead of the main app's, so it can be authorized for yuhari278.github.io; iPhone sync no longer shares data with the main app or Android (backups still do).
