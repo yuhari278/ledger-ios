@@ -1,0 +1,179 @@
+/* ═══════════════════════════════════════════
+   iOS EDITION — layered over styles.css.
+   System font, grouped backgrounds, rounded inset cards, a large-title nav bar,
+   a bottom tab bar and iOS-style controls. No hover tricks or motion effects.
+   ═══════════════════════════════════════════ */
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif;
+  letter-spacing:-0.01em;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:none;
+}
+.app.ios{
+  --radius-sm:10px;--radius-md:12px;--radius-lg:14px;--radius-xl:16px;--radius-2xl:16px;
+  --shadow-xs:none;--shadow-sm:none;--shadow-md:0 4px 16px rgba(0,0,0,.08);
+  transition:none;
+}
+.app.ios *{transition-duration:.12s}
+.app.ios .fade-in{animation:none}
+
+/* ─── Navigation bar ─── */
+.ios .topbar.ios-nav{
+  padding-top:env(safe-area-inset-top);
+  background:color-mix(in srgb,var(--bg) 80%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid transparent;
+}
+.ios .topbar.ios-nav.scrolled{border-bottom-color:var(--border-strong)}
+.ios .topbar.ios-nav .topbar-inner{max-width:680px;padding:10px 16px 8px}
+.ios-nav-title{font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1.15;transition:font-size .2s}
+.ios .topbar.scrolled .ios-nav-title{font-size:17px;font-weight:600}
+.ios-nav-btn{
+  width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;
+  background:color-mix(in srgb,var(--text-muted) 16%,transparent);color:var(--accent);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.ios-nav-btn svg{width:19px;height:19px}
+
+/* ─── Layout: one column, phone width ─── */
+.ios .shell{max-width:680px;padding:8px 16px calc(96px + env(safe-area-inset-bottom))}
+.ios .cards-stack{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.ios .card-wrap{width:100%}
+
+/* ─── Cards: inset grouped sections ─── */
+.ios .card,.ios .hero,.ios .setup-card{
+  border:none;border-radius:16px;box-shadow:none;
+}
+.ios .card{--card-pad:16px}
+.ios .hero{padding:20px}
+.ios .card-title{
+  margin:0 0 14px;padding:0;background:none;color:var(--text);
+  font-size:20px;font-weight:700;letter-spacing:.01em;
+}
+.ios .card-title .card-title-icon{display:none}
+.ios .card-title .link-btn,.ios .card-title .link-btn:hover{color:var(--accent);opacity:1;text-decoration:none;font-size:15px;font-weight:400}
+.ios .card-title .edit-badge{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.ios .card-title-count{color:var(--text-muted)}
+.ios .field-label,.ios .hero-stat-label{
+  background:none!important;color:var(--text-muted)!important;padding:0!important;
+  font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;
+}
+
+/* ─── Controls ─── */
+.ios .input{
+  border-radius:10px;border:none;background:var(--surface-2);
+  font-size:17px;padding:11px 14px;
+}
+.ios.dark .input{background:#2c2c2e}
+.ios .input:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);border:none}
+.ios .btn{
+  border-radius:12px;font-weight:600;font-size:17px;padding:13px 18px;letter-spacing:-.01em;
+  box-shadow:none;
+}
+.ios .btn:hover{transform:none;filter:none;box-shadow:none}
+.ios .btn:active{opacity:.6;transform:none}
+.ios .btn-sm{font-size:15px;padding:9px 14px;border-radius:10px}
+.ios .btn-secondary{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border:none}
+.ios .btn-ghost{background:transparent;color:var(--accent);border:none}
+.ios .cat-pill,.ios .quick-amt,.ios .frequent-chip{
+  border-radius:999px;border:none;background:var(--surface-2);color:var(--text);font-size:15px;
+}
+.ios.dark .cat-pill,.ios.dark .quick-amt,.ios.dark .frequent-chip{background:#2c2c2e}
+.ios .cat-pill.active{background:var(--accent);color:#fff}
+.ios .cat-pill.active .cat-dot{background:#fff!important;box-shadow:none}
+.ios .toggle-row{border-bottom:.5px solid var(--border)}
+.ios .toggle-label{font-size:17px}
+.ios .toggle-desc{font-size:13px;color:var(--text-muted)}
+
+/* iOS switch */
+.ios .toggle{
+  width:51px;height:31px;border-radius:16px;border:none;flex:0 0 auto;
+  background:color-mix(in srgb,var(--text-muted) 32%,transparent);position:relative;cursor:pointer;
+}
+.ios .toggle::after{
+  content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);
+  transition:transform .2s;
+}
+.ios .toggle.on{background:var(--positive)}
+.ios .toggle.on::after{transform:translateX(20px)}
+
+/* Segmented control */
+.ios .drawer-tabs{background:color-mix(in srgb,var(--text-muted) 14%,transparent);border:none;border-radius:9px;padding:2px}
+.ios .drawer-tab{font-size:13px;font-weight:500;color:var(--text);border-radius:7px}
+.ios .drawer-tab.active{background:var(--surface);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.ios.dark .drawer-tab.active{background:#636366}
+
+/* ─── Settings: a sheet that slides up ─── */
+.ios .drawer{
+  top:auto;left:0;right:0;bottom:0;width:auto;max-height:92vh;
+  border:none;border-radius:14px 14px 0 0;background:var(--bg);
+  animation:iosSheetIn .32s cubic-bezier(.2,.9,.3,1);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+@keyframes iosSheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ios .drawer-header{background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:.5px solid var(--border)}
+.ios .drawer-header::before{
+  content:'';position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;
+  background:color-mix(in srgb,var(--text-muted) 50%,transparent);
+}
+.ios .drawer-title{font-size:17px;font-weight:600}
+.ios .drawer-body{padding:16px}
+.ios .sec{background:var(--surface);border-radius:12px;margin-bottom:12px;overflow:hidden;border:none}
+.ios .sec-head{padding:13px 16px;font-size:17px}
+.ios .sec-body{padding:0 16px 14px}
+
+/* ─── Bottom tab bar ─── */
+.ios-tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  display:flex;justify-content:space-around;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--surface) 82%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--border-strong);
+}
+.ios-tab{
+  flex:1;max-width:120px;border:none;background:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--text-muted);font-size:10px;font-weight:500;padding:4px 0;
+}
+.ios-tab svg{width:24px;height:24px}
+.ios-tab.active{color:var(--accent)}
+
+/* Toasts sit above the tab bar */
+.ios .toast{bottom:calc(76px + env(safe-area-inset-bottom));border-radius:14px}
+
+/* Phones: no hover-only affordances */
+@media (hover:none){
+  .ios .card:hover{box-shadow:none}
+}
+
+/* ─── "Add to Home Screen" tip (Safari on iPhone only) ─── */
+.ios-install-tip{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:12px 12px 12px 14px;margin:8px 0 16px}
+.ios-install-icon img{width:44px;height:44px;border-radius:10px;display:block}
+.ios-install-text{flex:1;min-width:0}
+.ios-install-title{font-size:15px;font-weight:600}
+.ios-install-body{font-size:13px;color:var(--text-muted);line-height:1.35}
+.ios-install-x{border:none;background:color-mix(in srgb,var(--text-muted) 18%,transparent);color:var(--text-muted);width:26px;height:26px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
+
+/* ─── Numbers & hero: SF with tabular figures, no all-caps mono labels ─── */
+.ios .mono,.ios .hero-number,.ios .hero-stat-value{font-family:inherit;font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.ios .hero-label,.ios .hero-stat-label,.ios .strip-label,.ios .strip-progress,.ios .hero-badge{
+  font-family:inherit;text-transform:none;letter-spacing:0;
+}
+.ios .hero-label{background:none!important;color:var(--text-muted)!important;padding:0!important;font-size:15px;font-weight:500;margin-bottom:4px}
+.ios .hero-number{font-size:44px;font-weight:700;letter-spacing:-.02em}
+.ios .hero-top{flex-direction:column;gap:14px}
+.ios .hero-top>.btn{align-self:stretch}
+.ios .hero-badge{font-size:13px;font-weight:500;border:none;padding:5px 10px}
+.ios .hero-stats{grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;padding-top:16px;border-top:.5px solid var(--border)}
+.ios .hero-stat-label{font-size:13px;font-weight:400;color:var(--text-muted)}
+.ios .hero-stat-value{font-size:20px;font-weight:600}
+.ios .hero-stat-note{font-size:12px;min-height:0}
+.ios .strip-label{font-size:13px;font-weight:400}
+.ios .kbd{display:none}
+.ios .tx-group-header{
+  background:none;color:var(--text-muted);font-family:inherit;text-transform:none;letter-spacing:0;
+  font-size:13px;font-weight:600;padding:14px 0 6px;margin:0;border:none;
+}
+.ios .totals-label{background:none;color:var(--text-muted);padding:0;font-family:inherit;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400}
