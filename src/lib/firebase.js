@@ -25,14 +25,15 @@ import { store } from './helpers';
       Any static host works (Firebase Hosting, GitHub Pages, `npm run dev`).
    ═══════════════════════════════════════════ */
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+/* The iPhone edition's own Firebase project (ledgerwebui), separate from the main app's. */
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCyLhXoE5w599tFNd48129sKhKn9sSJHQ0",
-  authDomain: "ledger-df5a2.firebaseapp.com",
-  projectId: "ledger-df5a2",
-  storageBucket: "ledger-df5a2.firebasestorage.app",
-  messagingSenderId: "674114677747",
-  appId: "1:674114677747:web:054ffcc2110b887a040086",
-  measurementId: "G-SFKZ27MNPS"
+  apiKey: "AIzaSyAxIkOgLU1kCdLvP8fGomdF6WtskQLI1a4",
+  authDomain: "ledgerwebui.firebaseapp.com",
+  projectId: "ledgerwebui",
+  storageBucket: "ledgerwebui.firebasestorage.app",
+  messagingSenderId: "24832667332",
+  appId: "1:24832667332:web:b31581e88fc5635d2ce391",
+  measurementId: "G-VCSC4V4LC9"
 };
 export const FIREBASE_CONFIGURED=!Object.values(FIREBASE_CONFIG).some(v=>String(v).startsWith("PASTE_"));
 let fbApp=null,fbAuth=null,fbFS=null;
