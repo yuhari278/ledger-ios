@@ -5,6 +5,7 @@ import { LANGS, t } from '../lib/i18n';
 
 /* ─── Setup ─── */
 export default function SetupCard({
+  trackMode,setMode,startTracking,
   balancesOn,draftBudget,setDraftBudget,draftCurrency,setDraftCurrency,
   draftDays,setDraftDays,draftStartDate,setDraftStartDate,today,
   draftBalance,setDraftBalance,saveSetup,triggerImport,lang,setLangPref,
@@ -15,7 +16,7 @@ export default function SetupCard({
         <div className="setup-icon">L</div>
         <div className="setup-title">{t('setup.welcome')}</div>
         <div className="setup-sub">
-          {balancesOn
+          {trackMode?<>{t('mode.setupTrackSub')}</>:balancesOn
             ? <>{t('setup.subBalances1')}<br/>{t('setup.subBalances2')}</>
             : <>{t('setup.subBudget1')}<br/>{t('setup.subBudget2')}</>}
         </div>
@@ -26,6 +27,27 @@ export default function SetupCard({
               {LANGS.map(l=><option key={l.id} value={l.id}>{l.label}</option>)}
             </select>
           </div>
+          <div>
+            <div className="field-label">{t('mode.question')}</div>
+            <div className="mode-pick">
+              <button type="button" className={`mode-option ${!trackMode?'active':''}`} onClick={()=>setMode&&setMode('budget')}>
+                <div className="mode-option-title">{t('mode.budget')}</div>
+                <div className="mode-option-desc">{t('mode.budgetDesc')}</div>
+              </button>
+              <button type="button" className={`mode-option ${trackMode?'active':''}`} onClick={()=>setMode&&setMode('track')}>
+                <div className="mode-option-title">{t('mode.track')}</div>
+                <div className="mode-option-desc">{t('mode.trackDesc')}</div>
+              </button>
+            </div>
+          </div>
+          {trackMode?(
+            <div>
+              <div className="field-label">{t('mode.currency')}</div>
+              <select className="input" value={draftCurrency} onChange={e=>setDraftCurrency(e.target.value)}>
+                {Object.values(CURRENCIES).map(c=><option key={c.code} value={c.code}>{c.symbol} {c.code} — {c.label}</option>)}
+              </select>
+            </div>
+          ):(<>
           <div>
             <div className="field-label">{t('setup.budgetAmount')}</div>
             <div className="currency-row">
@@ -55,7 +77,8 @@ export default function SetupCard({
             <div className="field-label">{t('setup.startDate')}</div>
             <input className="input mono" type="date" value={draftStartDate} max={today} onChange={e=>setDraftStartDate(e.target.value)}/>
           </div>
-          <button className="btn btn-block" onClick={saveSetup} style={{marginTop:8}}>
+          </>)}
+          <button className="btn btn-block" onClick={trackMode?startTracking:saveSetup} style={{marginTop:8}}>
             <I.Plus/> {t('setup.startTracking')}
           </button>
           <div className="setup-divider"><span>{t('setup.or')}</span></div>

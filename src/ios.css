@@ -177,3 +177,21 @@ body{
   font-size:13px;font-weight:600;padding:14px 0 6px;margin:0;border:none;
 }
 .ios .totals-label{background:none;color:var(--text-muted);padding:0;font-family:inherit;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400}
+
+/* ─── Just track spending: home summary ─── */
+.track-compare{display:inline-block;margin-top:8px;font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px}
+.track-compare.down{background:color-mix(in srgb,var(--positive) 14%,transparent);color:var(--positive)}
+.track-compare.up{background:color-mix(in srgb,var(--warning) 16%,transparent);color:var(--warning)}
+.track-top{margin-top:16px;padding-top:14px;border-top:.5px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.track-cat{display:grid;grid-template-columns:minmax(0,1fr) 1fr auto;align-items:center;gap:10px;font-size:15px}
+.track-cat-name{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-cat-bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--text-muted) 18%,transparent);overflow:hidden}
+.track-cat-bar>span{display:block;height:100%;border-radius:3px}
+.track-cat-amt{font-weight:600}
+/* Mode picker on the setup screen */
+.mode-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-option{border:2px solid transparent;background:var(--surface-2);border-radius:14px;padding:12px;text-align:left;cursor:pointer;color:var(--text);font-family:inherit}
+.ios.dark .mode-option{background:#2c2c2e}
+.mode-option.active{border-color:var(--accent)}
+.mode-option-title{font-size:15px;font-weight:600}
+.mode-option-desc{font-size:12px;color:var(--text-muted);margin-top:2px;line-height:1.35}

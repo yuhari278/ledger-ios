@@ -27,6 +27,7 @@ import TopBar from './TopBar';
 import TabBar from './TabBar';
 import InstallTip from './InstallTip';
 import Hero from './Hero';
+import TrackHero from './TrackHero';
 import TravelHome from './TravelHome';
 import SetupCard from './SetupCard';
 import BudgetDrawer from './BudgetDrawer';
@@ -169,7 +170,9 @@ export default function App(){
      renders — children call t() directly rather than taking it as a prop. */
   setLang(prefs.lang||'en');
   const cur=prefs.currency||"MYR";
-  const balancesOn=prefs.balancesEnabled!==false;
+  /* 'track' = just log spending (no budget, allowance or balance); 'budget' = the full budget app. */
+  const trackMode=prefs.mode==='track';
+  const balancesOn=prefs.balancesEnabled!==false&&!trackMode;
   const heroMode=balancesOn?(prefs.heroMode==='balance'?'balance':'daily'):'daily';
   const MYR=useCallback(n=>fmt(n,cur),[cur]);
 
@@ -482,10 +485,32 @@ export default function App(){
   };
 
   /* ─── Setup ─── */
+  /* Just track spending: no budget to ask for. The period is simply the calendar month
+     (kept in step by the realign effect), with a budget of 0 that nothing shows. */
+  const startTracking=()=>{
+    const now=new Date(today+"T00:00:00");
+    /* An existing budget is kept (just not shown) so switching back restores it. */
+    persistSettings({monthlyBudget:settings?settings.monthlyBudget:0,periodDays:daysInMonth(now),startDate:firstOfMonthKey(now)});
+    persistPrefs({...prefs,currency:settings?prefs.currency:draftCurrency,mode:'track'});
+    if(!settings)persistBalance({...balance,start:0});
+    showToast(t('mode.toastTrack'),"success");
+  };
+  /* Switching modes from Settings. Budget mode needs an amount, so it opens Budget settings. */
+  const chooseMode=m=>{
+    if(m==='track'){if(!trackMode)startTracking();return}
+    if(!trackMode)return;
+    /* Stays in track mode until a budget is actually saved (closing the sheet changes nothing). */
+    setDraftBudget(settings&&settings.monthlyBudget>0?String(settings.monthlyBudget):"");
+    setDraftDays(String(settings?.periodDays||daysInMonth()));setDraftStartDate(settings?.startDate||firstOfMonthKey());
+    setDraftBalance(String(Math.round(bankBalance*100)/100));
+    setShowDrawer(false);setShowSetup(true);
+    showToast(t('mode.toastBudget'),"info");
+  };
   const saveSetup=()=>{
     const budget=parseFloat(draftBudget);
     const days=parseInt(draftDays,10);
     if(!isFinite(budget)||budget<0||!days||days<=0){showToast(t('toast.invalidBudget'),"error");return}
+    if(trackMode&&!(budget>0)){showToast(t('toast.invalidBudget'),"error");return}
     let bal=null;
     if(balancesOn){
       bal=draftBalance.trim()===''?null:parseFloat(draftBalance);
@@ -493,7 +518,8 @@ export default function App(){
       if(bal!==null&&!isFinite(bal)){showToast(t('toast.invalidBalance'),"error");return}
     }
     persistSettings({monthlyBudget:budget,periodDays:days,startDate:draftStartDate||firstOfMonthKey()});
-    if(!settings)persistPrefs({...prefs,currency:draftCurrency});
+    if(!settings)persistPrefs({...prefs,currency:draftCurrency,mode:'budget'});
+    else if(trackMode)persistPrefs({...prefs,mode:'budget'});
     if(balancesOn){
       /* The field holds the live balance; the stored value is the balance at the start, so
          shift that start by however far the user moved the live figure. */
@@ -579,7 +605,7 @@ export default function App(){
   const firedAlertsRef=useRef(null);
   if(firedAlertsRef.current===null)firedAlertsRef.current=store.get("ledger-alerts")||{};
   useEffect(()=>{
-    if(!settings||prefs.budgetAlerts===false)return;
+    if(!settings||trackMode||prefs.budgetAlerts===false)return;
     const periodKey=`${settings.startDate}|${settings.periodDays}`;
     const fired=firedAlertsRef.current;
     const slot=fired[periodKey]||(fired[periodKey]={});
@@ -610,7 +636,7 @@ export default function App(){
       try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(t('toast.alertTitle'),{body:msgs.join(' ')})}catch(e){/* notifications are best-effort */}
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[expenses,catBudgets,cats,settings,topUps,prefs.budgetAlerts,periodSpent,effectiveMonthlyBudget]);
+  },[expenses,catBudgets,cats,settings,topUps,prefs.budgetAlerts,periodSpent,effectiveMonthlyBudget,trackMode]);
 
   const addTopUp=()=>{
     const val=parseFloat(topUpAmount);
@@ -1038,6 +1064,8 @@ export default function App(){
     let top=null;for(const c of cats)if(!top||categoryTotals[c.id]>categoryTotals[top.id])top=c;
     return top&&categoryTotals[top.id]>0?top:null;
   },[cats,categoryTotals]);
+  /* Just tracking has no budget period: the breakdown starts on the calendar month instead. */
+  useEffect(()=>{if(trackMode&&overviewRange==='period')setOverviewRange('month')},[trackMode,overviewRange]);
   const rangeLabel={period:t('card.breakdown.rangeLabelPeriod'),week:t('card.breakdown.rangeLabelWeek'),month:t('card.breakdown.rangeLabelMonth'),all:t('card.breakdown.rangeLabelAll'),custom:t('card.breakdown.rangeLabelCustom')}[overviewRange];
 
   const pieSlices=useMemo(()=>{
@@ -1576,7 +1604,7 @@ export default function App(){
     log:splitting&&!editingId
       ?<SplitCard cats={cats} cur={cur} onBack={()=>setSplitting(false)} onLogShare={addSplitShare} showToast={showToast}/>
       :<LogCard {...logProps} cur={cur} onSplit={editingId?undefined:()=>setSplitting(true)}/>,
-    breakdown:<BreakdownCard
+    breakdown:<BreakdownCard trackMode={trackMode}
       cats={cats} catBudgets={catBudgets} catBudgetEdit={catBudgetEdit} catBudgetDraft={catBudgetDraft}
       startCatBudgetEdit={startCatBudgetEdit} setCatBudgetField={setCatBudgetField} saveCatBudgets={saveCatBudgets}
       overviewRange={overviewRange} setOverviewRange={setOverviewRange} ovFrom={ovFrom} setOvFrom={setOvFrom}
@@ -1633,7 +1661,7 @@ export default function App(){
       MYR={MYR}
       showToast={showToast}
     />,
-    backup:<BackupCard
+    backup:<BackupCard trackMode={trackMode}
       exportData={exportData} exportCSV={exportCSV} triggerImport={triggerImport} settings={settings}
       setDraftBudget={setDraftBudget} setDraftDays={setDraftDays} setDraftStartDate={setDraftStartDate}
       setDraftBalance={setDraftBalance} setShowSetup={setShowSetup} setMoveMode={setMoveMode}
@@ -1649,7 +1677,7 @@ export default function App(){
         <input ref={fileInputRef} type="file" accept="application/json" style={{display:"none"}} onChange={handleImportFile}/>
         <input ref={wallpaperInputRef} type="file" accept="image/*,video/*" style={{display:"none"}} onChange={handleWallpaperFile}/>
         {!settings?(
-          <SetupCard balancesOn={balancesOn} draftBudget={draftBudget} setDraftBudget={setDraftBudget} draftCurrency={draftCurrency} setDraftCurrency={setDraftCurrency} draftDays={draftDays} setDraftDays={setDraftDays} draftStartDate={draftStartDate} setDraftStartDate={setDraftStartDate} today={today} draftBalance={draftBalance} setDraftBalance={setDraftBalance} saveSetup={saveSetup} triggerImport={triggerImport} lang={prefs.lang||'en'} setLangPref={l=>persistPrefs({...prefs,lang:l})}/>
+          <SetupCard trackMode={trackMode} setMode={m=>persistPrefs({...prefs,mode:m})} startTracking={startTracking} balancesOn={balancesOn} draftBudget={draftBudget} setDraftBudget={setDraftBudget} draftCurrency={draftCurrency} setDraftCurrency={setDraftCurrency} draftDays={draftDays} setDraftDays={setDraftDays} draftStartDate={draftStartDate} setDraftStartDate={setDraftStartDate} today={today} draftBalance={draftBalance} setDraftBalance={setDraftBalance} saveSetup={saveSetup} triggerImport={triggerImport} lang={prefs.lang||'en'} setLangPref={l=>persistPrefs({...prefs,lang:l})}/>
         ):(
           <>
             {travelActive?(
@@ -1661,7 +1689,8 @@ export default function App(){
             ):(
               <>
             {tab==='today'&&<InstallTip/>}
-            {tab==='today'&&<Hero
+            {tab==='today'&&trackMode&&<TrackHero expenses={expenses} cats={cats} today={today} MYR={MYR}/>}
+            {tab==='today'&&!trackMode&&<Hero
               heroLabel={heroLabel} heroValue={heroValue} MYR={MYR} healthBadge={healthBadge}
               balancesOn={balancesOn} topUpTotal={topUpTotal}
               setMoveMode={setMoveMode} setShowTopUp={setShowTopUp} todayRemaining={todayRemaining}
@@ -1673,7 +1702,7 @@ export default function App(){
               progressFrozen={showDrawer||showSetup||showTopUp}
             />}
             <div className="cards-stack">
-              {(TAB_CARDS[tab]||[]).map(id=><div key={id} className="card-wrap">{cardMap[id]}</div>)}
+              {(TAB_CARDS[tab]||[]).filter(id=>!(trackMode&&id==='piggy')).map(id=><div key={id} className="card-wrap">{cardMap[id]}</div>)}
             </div>
               </>
             )}
@@ -1703,7 +1732,7 @@ export default function App(){
         {showDrawer&&(
           <CustomizeDrawer
             drawerTab={drawerTab} setDrawerTab={setDrawerTab} onClose={()=>setShowDrawer(false)}
-            prefs={prefs} persistPrefs={persistPrefs}
+            prefs={prefs} persistPrefs={persistPrefs} trackMode={trackMode} chooseMode={chooseMode}
             isVideoWallpaper={isVideoWallpaper} triggerWallpaperUpload={triggerWallpaperUpload} clearWallpaper={clearWallpaper}
             theme={theme} activePresetKey={activePresetKey} applyPreset={applyPreset} updateColor={updateColor} updateCatColor={updateCatColor}
             allFontOptions={allFontOptions} draftFontName={draftFontName} setDraftFontName={setDraftFontName}

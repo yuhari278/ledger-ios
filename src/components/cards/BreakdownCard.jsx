@@ -3,6 +3,7 @@ import { t } from '../../lib/i18n';
 
 /* Category breakdown — range tabs, pie chart, per-category bars */
 export default function BreakdownCard({
+  trackMode=false,
   cats,catBudgets,catBudgetEdit,catBudgetDraft,startCatBudgetEdit,setCatBudgetField,saveCatBudgets,
   overviewRange,setOverviewRange,ovFrom,setOvFrom,ovTo,setOvTo,today,MYR,
   totalSpent,rangeLabel,budgetPct,rangeBudget,rangeDays,avgPerDayInRange,topCategory,
@@ -15,7 +16,7 @@ export default function BreakdownCard({
           <span className="card-title-icon"><I.Chart/></span>
           {t('card.breakdown.title')}
         </span>
-        {catBudgetEdit?(
+        {trackMode?null:catBudgetEdit?(
           <span style={{display:'flex',gap:8}}>
             <button className="link-btn" onClick={saveCatBudgets}>{t('card.breakdown.save')}</button>
             <button className="link-btn" onClick={()=>setCatBudgetEdit(false)}>{t('card.breakdown.cancel')}</button>
@@ -26,7 +27,7 @@ export default function BreakdownCard({
       </div>
 
       <div className="range-tabs">
-        {[{id:"period",label:t('card.breakdown.rangePeriod')},{id:"week",label:t('card.breakdown.range7d')},{id:"month",label:t('card.breakdown.rangeMonth')},{id:"all",label:t('card.breakdown.rangeAll')},{id:"custom",label:t('card.breakdown.rangeCustom')}].map(r=>(
+        {[...(trackMode?[]:[{id:"period",label:t('card.breakdown.rangePeriod')}]),{id:"week",label:t('card.breakdown.range7d')},{id:"month",label:t('card.breakdown.rangeMonth')},{id:"all",label:t('card.breakdown.rangeAll')},{id:"custom",label:t('card.breakdown.rangeCustom')}].map(r=>(
           <button key={r.id} className={`range-tab ${overviewRange===r.id?"active":""}`} onClick={()=>setOverviewRange(r.id)}>{r.label}</button>
         ))}
       </div>
@@ -44,22 +45,22 @@ export default function BreakdownCard({
           <div className="totals-value">{MYR(totalSpent)}</div>
           <div className="totals-caption">{rangeLabel}</div>
         </div>
-        <div>
+        {!trackMode&&<div>
           <div className="totals-label">{t('card.breakdown.pctAllowance')}</div>
           <div className="totals-value" style={{color:budgetPct>=100?'var(--negative)':budgetPct>=75?'var(--warning)':'var(--text)'}}>
             {budgetPct.toFixed(1)}%
           </div>
           <div className="totals-caption">{t('card.breakdown.vs',{amount:MYR(rangeBudget),days:rangeDays})}</div>
-        </div>
+        </div>}
       </div>
 
-      <div className="totals-row" style={{marginTop:10}}>
+      {!trackMode&&<div className="totals-row" style={{marginTop:10}}>
         <div>
           <div className="totals-label">{t('card.breakdown.saved')}</div>
           <div className="totals-value" style={{color:(rangeBudget-totalSpent)<0?'var(--negative)':'var(--positive)'}}>{MYR(rangeBudget-totalSpent)}</div>
           <div className="totals-caption">{rangeLabel}</div>
         </div>
-      </div>
+      </div>}
 
       <div className="insights-row">
         <span className="insight-item">{t('card.breakdown.avgPerDay')} <strong>{MYR(avgPerDayInRange)}</strong></span>

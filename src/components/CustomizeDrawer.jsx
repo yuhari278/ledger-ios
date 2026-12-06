@@ -41,7 +41,7 @@ function ToggleRow({ label, desc, on, onToggle, title }) {
 /* Theme / Chart / Categories / Prefs drawer */
 export default function CustomizeDrawer({
   drawerTab,setDrawerTab,onClose,
-  prefs,persistPrefs,
+  prefs,persistPrefs,trackMode=false,chooseMode,
   isVideoWallpaper,triggerWallpaperUpload,clearWallpaper,
   theme,activePresetKey,applyPreset,updateColor,updateCatColor,
   allFontOptions,draftFontName,setDraftFontName,addCustomFont,removeCustomFont,
@@ -171,6 +171,14 @@ export default function CustomizeDrawer({
 
           {drawerTab==='prefs'&&(
             <>
+              <Section title={t('mode.question')} defaultOpen>
+                <div className="drawer-tabs ios-segmented" style={{marginBottom:8}}>
+                  <button className={`drawer-tab ${!trackMode?'active':''}`} onClick={()=>chooseMode&&chooseMode('budget')}>{t('mode.budget')}</button>
+                  <button className={`drawer-tab ${trackMode?'active':''}`} onClick={()=>chooseMode&&chooseMode('track')}>{t('mode.track')}</button>
+                </div>
+                <div className="section-desc">{trackMode?t('mode.trackDesc'):t('mode.budgetDesc')}</div>
+              </Section>
+
               <Section title={t('ios.appearance')} defaultOpen>
                 <div className="drawer-tabs ios-segmented" style={{marginBottom:0}}>
                   {['system','light','dark'].map(a=>(
@@ -195,7 +203,7 @@ export default function CustomizeDrawer({
                   on={!!prefs.groupHistory} onToggle={()=>persistPrefs({...prefs,groupHistory:!prefs.groupHistory})}/>
               </Section>
 
-              <Section title={t('sec.balance')}>
+              {!trackMode&&<Section title={t('sec.balance')}>
                 <ToggleRow label={t('pref.balances')} desc={balancesOn?t('pref.balancesOn'):t('pref.balancesOff')}
                   on={balancesOn} onToggle={()=>persistPrefs({...prefs,balancesEnabled:!balancesOn})}/>
                 {balancesOn&&(
@@ -207,7 +215,7 @@ export default function CustomizeDrawer({
                     </div>
                   </div>
                 )}
-              </Section>
+              </Section>}
 
               <Section title={t('sec.alerts')}>
                 <ToggleRow label={t('pref.budgetAlerts')} desc={t('pref.budgetAlertsDesc')}
