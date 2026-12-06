@@ -739,4 +739,5 @@ export default {
   'track.lastMonth': "上月",
   'track.whereItWent': "钱花在哪里",
   'track.empty': "本月还没有记录。在下方记下第一笔吧。",
+  'ios.done': "完成",
 };

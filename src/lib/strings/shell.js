@@ -413,4 +413,5 @@ export default {
   'track.lastMonth': "Last month",
   'track.whereItWent': "Where it went",
   'track.empty': "Nothing logged this month yet. Add your first spend below.",
+  'ios.done': "Done",
 };

@@ -739,4 +739,5 @@ export default {
   'track.lastMonth': "Mes pasado",
   'track.whereItWent': "En qué se fue",
   'track.empty': "Aún no hay gastos este mes. Añade el primero abajo.",
+  'ios.done': "Listo",
 };

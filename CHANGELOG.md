@@ -13,6 +13,8 @@
 
 ## Unreleased
 
+- Changed: **Settings is one plain page** — the slide-up sheet with Prefs / Categories / Travel tabs and collapsible sections is replaced by a full-screen page like the iOS Settings app: every group (how you use Ledger, appearance, language, preferences, alerts, app lock, cloud sync, categories, travel) is listed open under a small heading, with a Done button; new `ios.done` string in all seven languages.
+
 - Changed: **own Firebase project** — cloud sync now uses this edition's own Firebase project (`ledgerwebui`) instead of the main app's, so it can be authorized for yuhari278.github.io; iPhone sync no longer shares data with the main app or Android (backups still do).
 - Added: **"Just track spending" mode** — setup now asks "How do you want to use Ledger?": *Stick to a budget* (as before) or *Just track spending*, which only asks for the currency (pref `mode: 'track'`, settings kept on the calendar month with a hidden budget). Track mode's Today screen (`TrackHero`) shows spent this month, the change against the same point last month, today, this week (Monday start), average per day, last month's total and the top four categories; daily allowance, balance, projected total, budget bar, Move money, category budgets, piggy banks and budget alerts are hidden, and the breakdown starts on the calendar month. Settings can switch either way: going to a budget opens Budget settings and only switches once a budget is saved; an earlier budget is kept while tracking. 19 new `mode.*`/`track.*` strings in all seven languages.
 

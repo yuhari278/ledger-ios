@@ -5,22 +5,15 @@ import { fmt } from '../lib/helpers';
 import { LANGS, t } from '../lib/i18n';
 import { FIREBASE_CONFIGURED } from '../lib/firebase';
 
-/* One collapsible block of the drawer. Every settings group lives behind its own
-   button so the drawer reads as a short index instead of a long scroll. */
-function Section({ title, desc, defaultOpen = false, children }) {
-  const [open, setOpen] = useState(defaultOpen);
+/* One group of the Settings page: a small heading over a rounded list, always open. */
+function Section({ title, desc, children }) {
   return (
-    <div className="sec">
-      <button type="button" className={`sec-head ${open ? 'open' : ''}`} onClick={() => setOpen(v => !v)} aria-expanded={open}>
-        <span className="sec-title">{title}</span>
-        <span className={`chevron ${open ? 'open' : ''}`}>▾</span>
-      </button>
-      {open && (
-        <div className="sec-body">
-          {desc && <div className="section-desc">{desc}</div>}
-          {children}
-        </div>
-      )}
+    <div className="ios-group">
+      <div className="ios-group-title">{title}</div>
+      <div className="ios-group-body">
+        {desc && <div className="section-desc">{desc}</div>}
+        {children}
+      </div>
     </div>
   );
 }
@@ -38,7 +31,7 @@ function ToggleRow({ label, desc, on, onToggle, title }) {
   );
 }
 
-/* Theme / Chart / Categories / Prefs drawer */
+/* Settings: one full-screen page of grouped lists (no tabs, nothing to expand). */
 export default function CustomizeDrawer({
   drawerTab,setDrawerTab,onClose,
   prefs,persistPrefs,trackMode=false,chooseMode,
@@ -58,120 +51,13 @@ export default function CustomizeDrawer({
   const setTravel = patch => persistPrefs({ ...prefs, travel: { ...travel, ...patch } });
 
   return(
-    <>
-      <div className="drawer-overlay" onClick={onClose}/>
-      <div className="drawer">
-        <div className="drawer-header">
-          <span className="drawer-title">{t('ios.settings')}</span>
-          <button className="icon-btn" onClick={onClose}><I.Close/></button>
-        </div>
-        <div className="drawer-body">
-          <div className="drawer-tabs">
-            <button className={`drawer-tab ${drawerTab==='prefs'?'active':''}`} onClick={()=>setDrawerTab('prefs')}>{t('tab.prefs')}</button>
-            <button className={`drawer-tab ${drawerTab==='cats'?'active':''}`} onClick={()=>setDrawerTab('cats')}>{t('tab.cats')}</button>
-            <button className={`drawer-tab ${drawerTab==='travel'?'active':''}`} onClick={()=>setDrawerTab('travel')}>{t('tab.travel')}</button>
-          </div>
-
-          {drawerTab==='cats'&&(
-            <>
-              <Section title={t('drawer.cats.title')} defaultOpen>
-                {categories.map(c=>(
-                  <div className="cat-manage-row" key={c.id}>
-                    <span className="cat-manage-glyph">{c.glyph}</span>
-                    <span className="cat-manage-name">{c.label}</span>
-                    {categories.length>1&&(
-                      <button className="cat-manage-remove" onClick={()=>removeCategory(c.id)} title={t('drawer.remove')}><I.Trash style={{width:13,height:13}}/></button>
-                    )}
-                  </div>
-                ))}
-              </Section>
-              <Section title={t('drawer.cats.add')}>
-                <div style={{display:'flex',gap:8}}>
-                  <input className="input" type="text" placeholder={t('drawer.cats.namePlaceholder')} value={newCatName} onChange={e=>setNewCatName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addCategory()} style={{flex:1}}/>
-                  <input className="input mono" type="text" placeholder="★" value={newCatGlyph} onChange={e=>setNewCatGlyph(e.target.value)} style={{maxWidth:52,textAlign:'center'}}/>
-                  <button className="btn btn-sm" onClick={addCategory}><I.Plus/></button>
-                </div>
-                <div className="field-label" style={{marginTop:10}}>{t('drawer.cats.symbols')}</div>
-                <div className="cat-glyph-grid">
-                  {CAT_GLYPH_PRESETS.map(sym=>(
-                    <button key={sym} type="button" className={`cat-glyph-swatch ${newCatGlyph===sym?'active':''}`} onClick={()=>setNewCatGlyph(sym)}>{sym}</button>
-                  ))}
-                </div>
-                <div className="section-desc" style={{marginTop:8}}>{t('drawer.cats.desc')}</div>
-              </Section>
-            </>
-          )}
-
-          {drawerTab==='travel'&&(
-            <>
-              <div className="section-desc">{t('travel.desc')}</div>
-              <ToggleRow label={t('travel.toggle')} on={!!travel.active} onToggle={()=>setTravel({active:!travel.active})}/>
-              {travel.active&&(
-                <>
-                  <div className="field-label" style={{marginTop:4}}>{t('travel.tripName')}</div>
-                  <input className="input" type="text" placeholder={t('travel.tripNamePlaceholder')} value={travel.name||''}
-                    onChange={e=>setTravel({name:e.target.value})}/>
-                  <div className="field-label" style={{marginTop:10}}>{t('travel.currency')}</div>
-                  <select className="input" value={travel.currency||'USD'} onChange={e=>setTravel({currency:e.target.value})}>
-                    {Object.values(CURRENCIES).map(c=><option key={c.code} value={c.code}>{c.symbol} {c.code} — {c.label}</option>)}
-                  </select>
-
-                  <div className="field-label" style={{marginTop:10}}>{t('travel.rate')}</div>
-                  <input className="input mono" type="number" inputMode="decimal" step="0.000001" min="0"
-                    value={travel.rate??1}
-                    onChange={e=>setTravel({rate:parseFloat(e.target.value)||0})}/>
-                  <div className="section-desc" style={{marginTop:6}}>
-                    {t('travel.rateNote',{foreign:CURRENCIES[travel.currency||'USD']?.symbol||travel.currency})}
-                  </div>
-                  <ToggleRow label={t('travel.rateAuto')} desc={t('travel.rateAutoDesc')}
-                    on={travel.rateAuto!==false} onToggle={()=>setTravel({rateAuto:travel.rateAuto===false})}/>
-                  <button className="btn btn-secondary btn-block" style={{marginTop:8}}
-                    onClick={()=>refreshRate&&refreshRate()} disabled={rateStatus==='loading'}>
-                    <I.Zap/> {rateStatus==='loading'?t('travel.rateFetching'):t('travel.refreshRate')}
-                  </button>
-                  {rateStatus&&rateStatus!=='loading'&&(
-                    <div className="section-desc" style={{marginTop:6,color:rateStatus==='error'?'var(--negative)':'var(--text-dim)'}}>
-                      {rateStatus==='error'
-                        ? t('travel.rateFailed')
-                        : (rateStatus.startsWith('ok:')?t('travel.rateAsOf',{date:rateStatus.slice(3)}):t('travel.rateUpdated'))}
-                    </div>
-                  )}
-                  <div className="section-desc" style={{marginTop:6}}>{t('travel.ratePrivacy')}</div>
-
-                  <div className="field-label" style={{marginTop:10}}>{t('setup.startDate')}</div>
-                  <input className="input mono" type="date" value={travel.start||''} onChange={e=>setTravel({start:e.target.value})}/>
-                  <button className="btn btn-ghost btn-block" style={{marginTop:12}} onClick={()=>endTravel?endTravel():setTravel({active:false})}>{t('travel.end')}</button>
-                </>
-              )}
-              {!travel.active&&(travel.currency&&travel.rate>0?null:(
-                <div className="section-desc" style={{marginTop:6,color:'var(--warning)'}}>{t('travel.needsSetup')}</div>
-              ))}
-
-              <Section title={t('travel.homeCurrency')} defaultOpen>
-                <select className="input" value={cur} onChange={e=>persistPrefs({...prefs,currency:e.target.value})}>
-                  {Object.values(CURRENCIES).map(c=><option key={c.code} value={c.code}>{c.symbol} {c.code} — {c.label}</option>)}
-                </select>
-                <div className="section-desc" style={{marginTop:8}}>{t('travel.homeCurrencyDesc')}</div>
-              </Section>
-
-              <Section title={t('travel.currenciesUsed')}>
-                <div className="section-desc">{t('travel.currenciesUsedDesc')}</div>
-                {(travelByCurrency||[]).length===0&&<div className="section-desc">{t('travel.noCurrencies')}</div>}
-                {(travelByCurrency||[]).map(r=>(
-                  <div className="travel-currency-row" key={r.code}>
-                    <span className="mono travel-currency-code">{r.code}</span>
-                    <span className="mono travel-currency-foreign">{fmt(r.foreign,r.code)}</span>
-                    <span className="mono travel-currency-home">≈ {fmt(r.home,cur)}</span>
-                    <span className="travel-currency-count">{r.count} {r.count===1?t('travel.entry'):t('travel.entries')}</span>
-                  </div>
-                ))}
-              </Section>
-            </>
-          )}
-
-          {drawerTab==='prefs'&&(
-            <>
-              <Section title={t('mode.question')} defaultOpen>
+    <div className="ios-settings" role="dialog" aria-label={t('ios.settings')}>
+      <div className="ios-settings-bar">
+        <span className="ios-settings-title">{t('ios.settings')}</span>
+        <button type="button" className="ios-settings-done" onClick={onClose}>{t('ios.done')}</button>
+      </div>
+      <div className="ios-settings-body">
+              <Section title={t('mode.question')}>
                 <div className="drawer-tabs ios-segmented" style={{marginBottom:8}}>
                   <button className={`drawer-tab ${!trackMode?'active':''}`} onClick={()=>chooseMode&&chooseMode('budget')}>{t('mode.budget')}</button>
                   <button className={`drawer-tab ${trackMode?'active':''}`} onClick={()=>chooseMode&&chooseMode('track')}>{t('mode.track')}</button>
@@ -179,7 +65,7 @@ export default function CustomizeDrawer({
                 <div className="section-desc">{trackMode?t('mode.trackDesc'):t('mode.budgetDesc')}</div>
               </Section>
 
-              <Section title={t('ios.appearance')} defaultOpen>
+              <Section title={t('ios.appearance')}>
                 <div className="drawer-tabs ios-segmented" style={{marginBottom:0}}>
                   {['system','light','dark'].map(a=>(
                     <button key={a} className={`drawer-tab ${(prefs.appearance||'system')===a?'active':''}`}
@@ -189,14 +75,13 @@ export default function CustomizeDrawer({
               </Section>
 
               <Section title={t('sec.language')}>
-                <div className="field-label" style={{marginBottom:8}}>{t('pref.language')}</div>
                 <select className="input" value={prefs.lang||'en'} onChange={e=>persistPrefs({...prefs,lang:e.target.value})}>
                   {LANGS.map(l=><option key={l.id} value={l.id}>{l.label}</option>)}
                 </select>
                 <div className="section-desc" style={{marginTop:8}}>{t('drawer.prefs.languageDesc')}</div>
               </Section>
 
-              <Section title={t('sec.preferences')} defaultOpen>
+              <Section title={t('sec.preferences')}>
                 <ToggleRow label={t('pref.compact')} desc={t('pref.compactDesc')}
                   on={!!prefs.compact} onToggle={()=>persistPrefs({...prefs,compact:!prefs.compact})}/>
                 <ToggleRow label={t('pref.groupHistory')} desc={t('pref.groupHistoryDesc')}
@@ -280,10 +165,95 @@ export default function CustomizeDrawer({
                 )}
               </Section>
 
-            </>
-          )}
-        </div>
+              <Section title={t('drawer.cats.title')}>
+                {categories.map(c=>(
+                  <div className="cat-manage-row" key={c.id}>
+                    <span className="cat-manage-glyph">{c.glyph}</span>
+                    <span className="cat-manage-name">{c.label}</span>
+                    {categories.length>1&&(
+                      <button className="cat-manage-remove" onClick={()=>removeCategory(c.id)} title={t('drawer.remove')}><I.Trash style={{width:13,height:13}}/></button>
+                    )}
+                  </div>
+                ))}
+              </Section>
+              <Section title={t('drawer.cats.add')}>
+                <div style={{display:'flex',gap:8}}>
+                  <input className="input" type="text" placeholder={t('drawer.cats.namePlaceholder')} value={newCatName} onChange={e=>setNewCatName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addCategory()} style={{flex:1}}/>
+                  <input className="input mono" type="text" placeholder="★" value={newCatGlyph} onChange={e=>setNewCatGlyph(e.target.value)} style={{maxWidth:52,textAlign:'center'}}/>
+                  <button className="btn btn-sm" onClick={addCategory}><I.Plus/></button>
+                </div>
+                <div className="field-label" style={{marginTop:10}}>{t('drawer.cats.symbols')}</div>
+                <div className="cat-glyph-grid">
+                  {CAT_GLYPH_PRESETS.map(sym=>(
+                    <button key={sym} type="button" className={`cat-glyph-swatch ${newCatGlyph===sym?'active':''}`} onClick={()=>setNewCatGlyph(sym)}>{sym}</button>
+                  ))}
+                </div>
+                <div className="section-desc" style={{marginTop:8}}>{t('drawer.cats.desc')}</div>
+              </Section>
+              <Section title={t('tab.travel')} desc={t('travel.desc')}>
+              <ToggleRow label={t('travel.toggle')} on={!!travel.active} onToggle={()=>setTravel({active:!travel.active})}/>
+              {travel.active&&(
+                <>
+                  <div className="field-label" style={{marginTop:4}}>{t('travel.tripName')}</div>
+                  <input className="input" type="text" placeholder={t('travel.tripNamePlaceholder')} value={travel.name||''}
+                    onChange={e=>setTravel({name:e.target.value})}/>
+                  <div className="field-label" style={{marginTop:10}}>{t('travel.currency')}</div>
+                  <select className="input" value={travel.currency||'USD'} onChange={e=>setTravel({currency:e.target.value})}>
+                    {Object.values(CURRENCIES).map(c=><option key={c.code} value={c.code}>{c.symbol} {c.code} — {c.label}</option>)}
+                  </select>
+
+                  <div className="field-label" style={{marginTop:10}}>{t('travel.rate')}</div>
+                  <input className="input mono" type="number" inputMode="decimal" step="0.000001" min="0"
+                    value={travel.rate??1}
+                    onChange={e=>setTravel({rate:parseFloat(e.target.value)||0})}/>
+                  <div className="section-desc" style={{marginTop:6}}>
+                    {t('travel.rateNote',{foreign:CURRENCIES[travel.currency||'USD']?.symbol||travel.currency})}
+                  </div>
+                  <ToggleRow label={t('travel.rateAuto')} desc={t('travel.rateAutoDesc')}
+                    on={travel.rateAuto!==false} onToggle={()=>setTravel({rateAuto:travel.rateAuto===false})}/>
+                  <button className="btn btn-secondary btn-block" style={{marginTop:8}}
+                    onClick={()=>refreshRate&&refreshRate()} disabled={rateStatus==='loading'}>
+                    <I.Zap/> {rateStatus==='loading'?t('travel.rateFetching'):t('travel.refreshRate')}
+                  </button>
+                  {rateStatus&&rateStatus!=='loading'&&(
+                    <div className="section-desc" style={{marginTop:6,color:rateStatus==='error'?'var(--negative)':'var(--text-dim)'}}>
+                      {rateStatus==='error'
+                        ? t('travel.rateFailed')
+                        : (rateStatus.startsWith('ok:')?t('travel.rateAsOf',{date:rateStatus.slice(3)}):t('travel.rateUpdated'))}
+                    </div>
+                  )}
+                  <div className="section-desc" style={{marginTop:6}}>{t('travel.ratePrivacy')}</div>
+
+                  <div className="field-label" style={{marginTop:10}}>{t('setup.startDate')}</div>
+                  <input className="input mono" type="date" value={travel.start||''} onChange={e=>setTravel({start:e.target.value})}/>
+                  <button className="btn btn-ghost btn-block" style={{marginTop:12}} onClick={()=>endTravel?endTravel():setTravel({active:false})}>{t('travel.end')}</button>
+                </>
+              )}
+              {!travel.active&&(travel.currency&&travel.rate>0?null:(
+                <div className="section-desc" style={{marginTop:6,color:'var(--warning)'}}>{t('travel.needsSetup')}</div>
+              ))}
+              </Section>
+
+              <Section title={t('travel.homeCurrency')}>
+                <select className="input" value={cur} onChange={e=>persistPrefs({...prefs,currency:e.target.value})}>
+                  {Object.values(CURRENCIES).map(c=><option key={c.code} value={c.code}>{c.symbol} {c.code} — {c.label}</option>)}
+                </select>
+                <div className="section-desc" style={{marginTop:8}}>{t('travel.homeCurrencyDesc')}</div>
+              </Section>
+
+              <Section title={t('travel.currenciesUsed')}>
+                <div className="section-desc">{t('travel.currenciesUsedDesc')}</div>
+                {(travelByCurrency||[]).length===0&&<div className="section-desc">{t('travel.noCurrencies')}</div>}
+                {(travelByCurrency||[]).map(r=>(
+                  <div className="travel-currency-row" key={r.code}>
+                    <span className="mono travel-currency-code">{r.code}</span>
+                    <span className="mono travel-currency-foreign">{fmt(r.foreign,r.code)}</span>
+                    <span className="mono travel-currency-home">≈ {fmt(r.home,cur)}</span>
+                    <span className="travel-currency-count">{r.count} {r.count===1?t('travel.entry'):t('travel.entries')}</span>
+                  </div>
+                ))}
+              </Section>
       </div>
-    </>
+    </div>
   );
 }

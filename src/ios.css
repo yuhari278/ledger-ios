@@ -195,3 +195,27 @@ body{
 .mode-option.active{border-color:var(--accent)}
 .mode-option-title{font-size:15px;font-weight:600}
 .mode-option-desc{font-size:12px;color:var(--text-muted);margin-top:2px;line-height:1.35}
+
+/* ─── Settings: one full-screen page, like the iOS Settings app ─── */
+.ios-settings{
+  position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--text);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  animation:iosPushIn .3s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes iosPushIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.ios-settings-bar{
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 8px;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+}
+.ios-settings-title{font-size:30px;font-weight:700}
+.ios-settings-done{border:none;background:none;color:var(--accent);font-size:17px;font-weight:600;cursor:pointer;padding:6px 0 6px 12px;font-family:inherit}
+.ios-settings-body{max-width:680px;margin:0 auto;padding:8px 16px calc(32px + env(safe-area-inset-bottom))}
+.ios-group{margin-bottom:24px}
+.ios-group-title{font-size:13px;color:var(--text-muted);margin:0 0 6px 16px;text-transform:uppercase;letter-spacing:.02em}
+.ios-group-body{background:var(--surface);border-radius:12px;padding:12px 16px}
+.ios-group-body>.toggle-row:last-child{border-bottom:none}
+.ios-group-body .section-desc{font-size:13px;color:var(--text-muted)}
+/* The shell must not trap the Settings page (and other overlays) under the nav bar. */
+.ios .shell{z-index:auto}

@@ -739,4 +739,5 @@ export default {
   'track.lastMonth': "지난달",
   'track.whereItWent': "어디에 썼나",
   'track.empty': "이번 달 기록이 아직 없어요. 아래에서 첫 지출을 추가하세요.",
+  'ios.done': "완료",
 };

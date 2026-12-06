@@ -739,4 +739,5 @@ export default {
   'track.lastMonth': "เดือนที่แล้ว",
   'track.whereItWent': "เงินไปไหน",
   'track.empty': "เดือนนี้ยังไม่มีรายการ เพิ่มรายการแรกด้านล่างได้เลย",
+  'ios.done': "เสร็จ",
 };

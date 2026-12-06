@@ -739,4 +739,5 @@ export default {
   'track.lastMonth': "先月",
   'track.whereItWent': "使い道",
   'track.empty': "今月はまだ記録がありません。下から最初の支出を追加しましょう。",
+  'ios.done': "完了",
 };

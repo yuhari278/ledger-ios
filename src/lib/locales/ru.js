@@ -709,4 +709,5 @@ export default {
   'track.lastMonth': "Прошлый месяц",
   'track.whereItWent': "Куда ушли деньги",
   'track.empty': "В этом месяце ещё нет записей. Добавьте первую трату ниже.",
+  'ios.done': "Готово",
 };
